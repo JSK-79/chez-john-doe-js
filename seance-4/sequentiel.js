@@ -2,19 +2,37 @@
 // Serveur lancé dans un autre terminal (node serveur/serveur.js). Regardez-le pendant l'exécution !
 //   node seance-4/sequentiel.js
 
-import { plats } from "../donnees/menu.js";
+import { plats,  } from "../donnees/menu.js";
 import { API, obtenirJSON, chronometrer } from "../outils/api.js";
 import { verifier, bilan } from "../outils/verifier.js";
 
 // 1. Une requête APRÈS l'autre (for…of + await). Renvoie [{ platId, quantite }, …]
-async function stocksSequentiels(liste) {
-  // À compléter
+  async function stocksSequentiels(plats){
+ const stocks=[]
+  const debut=Date.now();
+
+  for(const plat of plats){
+    console.log(plat.id);
+    const stock = await obtenirJSON(`${API}/stock/${plat.id}`);
+    stocks.push(stock)
+  }
+  console.log(stocks);
+
+   Date.now() - debut;
+   console.log(Date.now() - debut, "ms");
+   return stocks
 }
+// 2.
+  async function stocksConcurrents(plats){
+    
+    const promesses=   plats.map((plat)=> obtenirJSON(`${API}/stock/${plat.id}`));
+    const stock=  Promise.all(promesses);
+    return stock
+  }
 
 // 3. Toutes les requêtes EN MÊME TEMPS (map + Promise.all)
-async function stocksConcurrents(liste) {
-  // À compléter
-}
+
+
 
 // ---------- Exécution : ne pas modifier ----------
 console.log("\nVersion séquentielle… (patience)");
